@@ -5,6 +5,7 @@ import (
 
 	"github.com/aws/aws-sdk-go-v2/aws"
 	"github.com/aws/aws-sdk-go-v2/service/acm"
+	"github.com/aws/aws-sdk-go-v2/service/cognitoidentityprovider"
 	"github.com/aws/aws-sdk-go-v2/service/ec2"
 	"github.com/aws/aws-sdk-go-v2/service/elasticloadbalancingv2"
 	"github.com/aws/aws-sdk-go-v2/service/globalaccelerator"
@@ -29,4 +30,5 @@ type AWSClientsProvider interface {
 	GetGlobalAcceleratorClient(ctx context.Context, operationName string) (*globalaccelerator.Client, error)
 	GenerateNewELBv2Client(cfg aws.Config) *elasticloadbalancingv2.Client
 	GenerateNewEC2Client(cfg aws.Config) *ec2.Client
+	GetCognitoIdpClient(ctx context.Context, operationName string) (*cognitoidentityprovider.Client, error)
 }

@@ -1070,17 +1070,33 @@ var _ = Describe("test k8s alb gateway using ip targets reconciled by the aws lo
 		})
 	})
 
-	Context("with ALB ip target configuration with secure HTTPRoute and authenticate cognito action", func() {
-		BeforeEach(func() {})
-		It("should provision internet-facing load balancer with authenticate-cognito action", func() {
-			if len(tf.Options.CertificateARNs) == 0 {
-				Skip("Skipping tests, certificates not specified")
+	Context("with ALB ip target configuration with secure HTTPRoute and authenticate cognito action", Ordered, func() {
+		var (
+			cognitoUserPoolArn      string
+			cognitoUserPoolClientId string
+			cognitoUserPoolDomain   string
+			runAuthCognitoTests     bool
+		)
+
+		BeforeAll(func() {
+			cognitoUserPoolArn = tf.Options.CognitoUserPoolArn
+			cognitoUserPoolClientId = tf.Options.CognitoUserPoolClientId
+			cognitoUserPoolDomain = tf.Options.CognitoUserPoolDomain
+			if tf.Options.CognitoUserPoolName != "" {
+				userPoolInfo, err := tf.CognitoIdpManager.GetUserPoolInfoFromName(ctx, tf.Options.CognitoUserPoolName)
+				if err != nil {
+					return
+				}
+				cognitoUserPoolArn = *userPoolInfo.UserPoolArn
+				cognitoUserPoolClientId = *userPoolInfo.UserPoolClientId
+				cognitoUserPoolDomain = *userPoolInfo.UserPoolDomain
 			}
-			// Skip test if Cognito options not provided (similar to certificate check)
-			if len(tf.Options.CognitoUserPoolArn) == 0 ||
-				len(tf.Options.CognitoUserPoolClientId) == 0 ||
-				len(tf.Options.CognitoUserPoolDomain) == 0 {
-				Skip("Skipping authenticate-cognito tests, Cognito configuration not specified")
+			runAuthCognitoTests = len(tf.Options.CertificateARNs) > 0 && cognitoUserPoolArn != "" && cognitoUserPoolClientId != "" && cognitoUserPoolDomain != ""
+		})
+
+		It("should provision internet-facing load balancer with authenticate-cognito action", func() {
+			if !runAuthCognitoTests {
+				Skip("Skipping authenticate-cognito tests, Cognito configuration or listener certificates not specified")
 			}
 
 			// Setup HTTPS listener with certificate
@@ -1119,9 +1135,9 @@ var _ = Describe("test k8s alb gateway using ip targets reconciled by the aws lo
 					{
 						Type: elbv2gw.ActionTypeAuthenticateCognito,
 						AuthenticateCognitoConfig: &elbv2gw.AuthenticateCognitoActionConfig{
-							UserPoolArn:      tf.Options.CognitoUserPoolArn,
-							UserPoolClientID: tf.Options.CognitoUserPoolClientId,
-							UserPoolDomain:   tf.Options.CognitoUserPoolDomain,
+							UserPoolArn:      cognitoUserPoolArn,
+							UserPoolClientID: cognitoUserPoolClientId,
+							UserPoolDomain:   cognitoUserPoolDomain,
 							Scope:            awssdk.String("openid"),
 							AuthenticationRequestExtraParams: &map[string]string{
 								"key1": "value1",
@@ -1215,9 +1231,9 @@ var _ = Describe("test k8s alb gateway using ip targets reconciled by the aws lo
 							{
 								Type: elbv2types.ActionTypeEnum(elbv2model.ActionTypeAuthenticateCognito),
 								AuthenticateCognitoConfig: &elbv2types.AuthenticateCognitoActionConfig{
-									UserPoolArn:      awssdk.String(tf.Options.CognitoUserPoolArn),
-									UserPoolClientId: awssdk.String(tf.Options.CognitoUserPoolClientId),
-									UserPoolDomain:   awssdk.String(tf.Options.CognitoUserPoolDomain),
+									UserPoolArn:      awssdk.String(cognitoUserPoolArn),
+									UserPoolClientId: awssdk.String(cognitoUserPoolClientId),
+									UserPoolDomain:   awssdk.String(cognitoUserPoolDomain),
 									Scope:            awssdk.String("openid"),
 									AuthenticationRequestExtraParams: map[string]string{
 										"key1": "value1",
@@ -1264,7 +1280,7 @@ var _ = Describe("test k8s alb gateway using ip targets reconciled by the aws lo
 
 				// Verify redirect Location header contains Cognito domain
 				err = tf.HTTPVerifier.VerifyURLWithOptions(url, urlOptions,
-					http.ResponseHeaderContains("Location", tf.Options.CognitoUserPoolDomain))
+					http.ResponseHeaderContains("Location", cognitoUserPoolDomain))
 				Expect(err).NotTo(HaveOccurred())
 			})
 		})

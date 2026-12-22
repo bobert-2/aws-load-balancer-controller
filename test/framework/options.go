@@ -77,6 +77,7 @@ type Options struct {
 	CognitoUserPoolArn      string
 	CognitoUserPoolClientId string
 	CognitoUserPoolDomain   string
+	CognitoUserPoolName     string
 
 	// mTLS configuration for e2e tests
 	TrustStoreArnOrName string
@@ -125,6 +126,7 @@ func (options *Options) BindFlags() {
 	flag.StringVar(&options.CognitoUserPoolArn, "cognito-user-pool-arn", "", `Cognito User Pool ARN for authenticate-cognito tests`)
 	flag.StringVar(&options.CognitoUserPoolClientId, "cognito-user-pool-client-id", "", `Cognito User Pool Client ID for authenticate-cognito tests`)
 	flag.StringVar(&options.CognitoUserPoolDomain, "cognito-user-pool-domain", "", `Cognito User Pool Domain for authenticate-cognito tests`)
+	flag.StringVar(&options.CognitoUserPoolName, "cognito-user-pool-name", "", "Cognito User Pool Name for authenticate-cognito tests. Can be used instead of setting the cognito-user-pool-arn, cognito-user-pool-client-id, and cognito-user-pool-domain. The controller will fetch the arn, id, and domain for you.")
 
 	flag.StringVar(&options.TrustStoreArnOrName, "trust-store", "", `Trust Store ARN or name for mTLS tests`)
 	flag.StringVar(&options.ClientCertPath, "client-cert-path", "", `Path to client certificate for mTLS tests`)

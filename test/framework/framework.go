@@ -40,6 +40,7 @@ type Framework struct {
 	CertManager             awsresources.CertificateManager
 	LBManager               awsresources.LoadBalancerManager
 	TGManager               awsresources.TargetGroupManager
+	CognitoIdpManager       awsresources.CognitoIdpManager
 
 	HTTPVerifier http.Verifier
 	UDPVerifier  udp.Verifier
@@ -99,6 +100,7 @@ func InitFramework() (*Framework, error) {
 		LBManager:               awsresources.NewDefaultLoadBalancerManager(cloud.ELBV2(), logger),
 		TGManager:               awsresources.NewDefaultTargetGroupManager(cloud.ELBV2(), logger),
 		CertManager:             awsresources.NewDefaultCertificateManager(cloud.ACM(), logger),
+		CognitoIdpManager:       awsresources.NewDefaultCognitoIdpManager(cloud.CognitoIdp(), logger),
 
 		HTTPVerifier: http.NewDefaultVerifier(),
 		UDPVerifier:  udp.NewDefaultVerifier(),

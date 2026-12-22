@@ -36,6 +36,9 @@ type Cloud interface {
 	// VpcID for the LoadBalancer resources.
 	VpcID() string
 
+	// CognitoIdp provides API for AWS Cognito IDP
+	CognitoIdp() CognitoIdp
+
 	GetAssumedRoleELBV2(ctx context.Context, assumeRoleArn string, externalId string) (ELBV2, error)
 
 	GetAssumedRoleEC2(ctx context.Context, assumeRoleArn string, externalId string) (EC2, error)
